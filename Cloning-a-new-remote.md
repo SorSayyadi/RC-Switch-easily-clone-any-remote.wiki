@@ -94,10 +94,115 @@ This guide explains how to build a simple yet effective 433MHz antenna to improv
 
 ---
 
+## Step 2: Finding the sequence of your remote control
 
+To replicate the signals from your remote control, you first need to capture and analyze the timing sequences it sends. This process involves using a tool like **SimpleRcScanner** to capture the raw data and then analyzing it to identify the repeating pattern.
 
+---
 
-## Using the `sendRaw` Function
+### Tools You’ll Need
+
+1. **SimpleRcScanner**: A tool to capture raw timing sequences from your remote. Download it from [GitHub](https://github.com/SorSayyadi/RC-Switch-easily-clone-any-remote/blob/master/examples/SimpleRcScanner/SimpleRcScanner.ino).
+2. **Arduino**: To run the SimpleRcScanner code and capture the data.
+3. **Online Oscilloscope Tool**: Use [http://test.sui.li/oszi/](http://test.sui.li/oszi/) to visualize the captured sequences.
+
+---
+
+### Step-by-Step Guide
+
+#### Step 1: Capture the Raw Data
+1. **Upload SimpleRcScanner to Your Arduino**:
+   - Replace the normal rc-switch with [this one](https://github.com/SorSayyadi/RC-Switch-easily-clone-any-remote)
+   - Download the SimpleRcScanner code from [GitHub](https://github.com/SorSayyadi/RC-Switch-easily-clone-any-remote/blob/master/examples/SimpleRcScanner/SimpleRcScanner.ino) or use it from example menu in Arduino.
+   - Upload it to your Arduino using the Arduino IDE.
+
+2. **Connect Your Remote Receiver**:
+   - Connect the data pin of your 433MHz receiver to the Arduino pin specified in the SimpleRcScanner code (usually pin 2).
+
+3. **Open the Serial Monitor**:
+   - Open the Arduino Serial Monitor (set to 9600 baud).
+   - You’ll see a countdown: `5... 4... 3... 2... 1...`.
+
+4. **Capture the Signal**:
+   - When the countdown reaches **2**, press and **hold** the button on your remote that you want to sample.
+   - Keep the button pressed until `Reset your Arduino to scan again...` appear in the Serial Monitor.
+   - Repeat this process at least **3 times** for each button to ensure consistency.
+
+5. **Save the Data**:
+   - Copy the raw timing sequences from the Serial Monitor and paste them into a spreadsheet.
+   - Label the sheet as **RAW DATA**.
+<img width="1386" alt="Screenshot 2025-03-02 at 18 19 17" src="https://github.com/user-attachments/assets/d0a7823c-97d2-46bd-bcff-c55339fda9d7" />
+
+---
+
+#### Step 2: Analyze the Data
+1. **Visualize the Sequences**:
+   - Go to [http://test.sui.li/oszi/](http://test.sui.li/oszi/).
+   - Paste the 3 samples for one button into the tool (remember to remove the last comma before pressing submit).
+   - Three graphs will appear, showing the pulse timings.
+
+2. **Check for Consistency**:
+   - Compare the graphs to ensure they look similar.
+   - If one graph looks odd (e.g., due to interference), discard that sample and capture a new one.
+
+3. **Identify the Repeating Pattern**:
+   - Look for a repeating sequence of pulses in the graphs.
+   - Pay attention to the gap between repeats and the characteristics of the pulses around the gap.
+   - Remember that most of the sequences start with a sync bit (a long silence among the sequence) so in most cases start of this sync bit is the place to copy your sequence until the next long bit.
+<img width="1438" alt="Screenshot 2025-03-02 at 18 26 49" src="https://github.com/user-attachments/assets/f1d65b57-bc4b-4845-b68a-6ed767eb4d51" />
+
+---
+
+#### Step 3: Organize the Data
+1. **Label the Sequences**:
+   - In your spreadsheet, label each set of samples with the corresponding button name.
+   - For example: `Button A - Sample 1`, `Button A - Sample 2`, etc.
+
+2. **Extract the Main Sequence**:
+   - Identify the main sequence that repeats in all samples.
+   - This sequence will be used to replicate the remote’s signal.
+
+---
+
+#### Example of Captured Data
+Here’s an example of what the raw data might look like in the Serial Monitor:
+
+```
+5... 4... 3... 2... 1... 
+1200,544,832,384,1380,428,756,472,1324,476,740,476,1312,492,1320,508,692,524,704,516,1272,528,700,524,1268,536,1268,588,584,628,596,624,1176,620,604,620,1176,620,608,612,1184,612,612,612,1188,604,16964,648,584,624,592,620,592,620,596,616,1208,612,600,648,1144,668,552,620,1244,576,632,580,1232,588,624,592,1232,588,624,592,1228,592,620,608,620,580,1220,580,640,588,1196,604,620,604,1196,604,620,600,1192,604,1196,656,556,648,1176,636,584,624,600,620,1180,616,608,616,1188,608,616,608,1184,612,612,608,1188,612,1208,608,604,612,612,608,1188,612,616,604,1192,604,1224,596,612,604,616,604,1196,600,620,604,1192,604,624,600,1196,604,624,596,1196,604,16952,672,544,660,560,652,564,644,568,648,1172,644,572,640,1180,640,576,636,1184,636,580,632,1188,632,584,628,1192,628,588,624,1196,624,592,620,1200,620,592,620,1204,616,596,616,608,612,1188,612,608,612,1188,612,612,608,1188,608,616,608,1192,608,1212,604,608,608,1208,612,604,608,624,596,1196,604,620,600,1196,604,620,600,1200,600,624,600,1196,600,1216,604,616,596,624,600,1196,600,624,600,1196,600,1220,600,612,600,1224,600,612,600,1224,596,616,596,1224,596,620,596,1220,600,616,596,16748,672,540,664,556,652,564,644,576,640,1180,636,576,636,1188,632,580,632,1188,632,584,628,1196,624,588,624,1196,624,588,624,1200,620,592,620,608,612,1184,616,604,616,1180,616,608,616,1184,612,612,612,1184,612,1208,612,604,608,1212,608,608,604,616,608,1192,604,616,608,1192,604,620,604,1192,604,620,600,1196,604,1220,600,612,600,624,600,1192,604,624,600,1196,600,1220,600,612,600,1224,596,616,600,1220,600,616,596,1220,600,612,600,1220,600,612,600,16744,676,540,668,552,656,560,648,568,644,1176,644,572,640,1184,632,584,628,1192,628,584,628,1192,628,588,624,1196,624,592,620,1200,620,596,616,608,616,1180,616,608,612,1184,616,608,612,1188,612,612,608,1192,604,1212,608,608,608,1212,608,608,604,616,604,1196,604,616,604,1196,604,616,604,1192,608,620,600,1196,604,1216,604,608,604,620,604,1196,600,628,596,1200,600,1216,604,612,600,1216,604,612,600,1220,600,616,600,1220,600,612,600,1224,596,620,592,16744,676,540,664,556,652,564,644,572,644,1180,640,572,636,1184,636,580,632,1188,632,584,628,1196,624,588,624,1196,624,588,624,1200,620,592,620,604,616,1184,612,612,612,1184,612,612,612,1188,608,612,612,1184,612,1208,612,604,608,1216,604,608,604,620,604,1192,604,616,608,1192,604,624,600,1196,600,620,604,1196,600,1216,604,612,600,624,600,1196,604,620,600,1200,600,1220,600,612,600,1220,600,612,600,1220,600,612,600,1220,604,612,600,1220,600,612,600,
+```
+
+---
+
+#### Step 4: Verify the Sequence
+1. **Check for Repeats**:
+   - Ensure the sequence repeats consistently across all samples.
+   - Look for a clear pattern of high and low pulses.
+
+2. **Identify the Gap**:
+   - The gap between repeats is important. It helps distinguish the end of one sequence and the start of the next.
+
+3. **Finalize the Sequence**:
+   - Once you’ve identified the repeating pattern, note it down for use in your project.
+
+*side note:* you can just ask an AI like Chatgpt or deepseek to find the right pattern for you from the captured sequence.
+---
+
+#### Example of a Final Sequence
+Here’s an example of a final sequence extracted from the raw data:
+
+```
+1200,544,832,384,1380,428,756,472,1324,476,740,476,1312,492,1320,508,692,524,704,516,1272,528,700,524,1268,536,1268,588,584,628,596,624,1176,620,604,620,1176,620,608,612,1184,612,612,612,1188,604
+```
+
+---
+
+### Next Steps
+Once you’ve captured and verified the sequence, you can use it with the `sendRaw` function in the modified `rc-switch` library to replicate the remote’s signal. For more details, check out the next section of this wiki!
+
+---
+
+## Step 3: Using the `sendRaw` Function
 
 ### Step 1: Define Your Raw Sequence
 First, define the raw sequence as an array of unsigned integers. Each value represents the duration of a pulse in microseconds. For example:
