@@ -1,6 +1,6 @@
 # Step by Step guide to receive a signal, find the sequence and clone a Remote Control
 
-I found that the main RC Switch library is hard for beginners, so I created this library so everyone can find the signals that their remotes send and replicate it and also I created this wiki page, It focuses on the essentials while keeping it easy to follow.
+I found that the main RC Switch library is hard for beginners, so I created this library so everyone can find the signals that their remotes send and replicate it and also I created this wiki page, It focuses on the essentials while keeping it easy to follow. This way you don't need to calculate pulse length or complicated ways of sending ones and zeros.
 
 ## Why Use Raw Sequence Transmission?
 
@@ -184,8 +184,11 @@ Here’s an example of what the raw data might look like in the Serial Monitor:
 
 3. **Finalize the Sequence**:
    - Once you’ve identified the repeating pattern, note it down for use in your project.
+you can just ask an AI like Chatgpt or deepseek to find the right pattern for you from the captured sequence.
 
-*side note:* you can just ask an AI like Chatgpt or deepseek to find the right pattern for you from the captured sequence.
+**side note**:
+you can just ask an AI like **Chatgpt** or **deepseek** to find the right pattern for you from the captured sequence.
+
 ---
 
 #### Example of a Final Sequence
@@ -198,7 +201,7 @@ Here’s an example of a final sequence extracted from the raw data:
 ---
 
 ### Next Steps
-Once you’ve captured and verified the sequence, you can use it with the `sendRaw` function in the modified `rc-switch` library to replicate the remote’s signal. For more details, check out the next section of this wiki!
+Once you’ve captured and verified the sequence, you can use it with the `sendRaw` function in the modified `rc-switch` library to replicate the remote’s signal.
 
 ---
 
@@ -206,6 +209,7 @@ Once you’ve captured and verified the sequence, you can use it with the `sendR
 
 ### Step 1: Define Your Raw Sequence
 First, define the raw sequence as an array of unsigned integers. Each value represents the duration of a pulse in microseconds. For example:
+As you may imagine it's impossible to send the following sequence using normal rc-switch library.
 
 ```cpp
 unsigned int sequence[] = {
@@ -229,57 +233,14 @@ Use the `sendRaw` function to transmit the sequence. The function takes three ar
 For example:
 
 ```cpp
-TSwitch.sendRaw(sequence, sequenceLength, 2); // Transmit the sequence twice
+mySwitch.sendRaw(sequence, sequenceLength, 2); // Transmit the sequence twice
 ```
 
 ---
 
 ## Example Code
 
-Here’s a complete example that demonstrates how to use the `sendRaw` function:
-
-```cpp
-#include <RCSwitch.h>
-
-RCSwitch RSwitch = RCSwitch(); // Receiver
-RCSwitch TSwitch = RCSwitch(); // Transmitter
-
-// Define your raw sequence
-unsigned int sequence[] = {
-    19320, 1040, 464, 504, 464, 504, 468, 504, 464, 504, 468, 500, 468, 504, 464, 504, 468, 504, 464, 504, 468, 500, 468, 504, 4828, 988, 464, 988, 472, 500, 948, 504, 952, 988, 468, 988, 464, 504, 952, 988, 464, 988, 468, 504, 952, 500, 952, 988, 468, 988, 468, 984, 468, 988, 468, 984, 472, 984, 468, 984, 472, 500, 952, 988, 468, 984, 472, 500, 952, 984, 472, 500, 952, 500, 956, 984, 468, 500, 956, 984, 472, 500, 952, 984, 472, 984, 468, 500, 956, 500, 956, 984, 468, 988, 468, 984, 472, 500, 956, 496, 956, 500, 956, 984, 472, 980, 472, 500, 956, 500, 952, 988, 468, 984, 472, 984, 472, 984, 468, 984, 472, 500, 956, 496, 956, 988, 468, 500, 956, 500, 952, 984, 472, 984, 472, 984, 472, 980, 472, 984, 472, 984, 472, 984, 472, 980, 472, 496, 960, 980, 472, 984, 472, 980, 476, 496
-};
-
-// Calculate the length of the sequence
-int sequenceLength = sizeof(sequence) / sizeof(sequence[0]);
-
-void setup() {
-    Serial.begin(9600);
-    RSwitch.enableReceive(0);  // Receiver on interrupt 0 => that is pin #2
-    TSwitch.enableTransmit(12); // Transmitter on pin 12
-
-    pinMode(7, OUTPUT);
-    digitalWrite(7, HIGH);
-}
-
-void loop() {
-    if (RSwitch.available()) {
-        Serial.print("Received ");
-        Serial.println(RSwitch.getReceivedValue());
-
-        if (RSwitch.getReceivedValue() == 1942581494) {
-            digitalWrite(7, LOW);
-            Serial.println("Sending raw sequence...");
-            TSwitch.sendRaw(sequence, sequenceLength, 2); // Transmit the sequence twice
-            Serial.println("Sequence sent");
-            digitalWrite(7, HIGH);
-        }
-
-        RSwitch.resetAvailable();
-    }
-}
-```
-
----
+Here’s a complete example that you can also find in my rc-switch version and it demonstrates how to use the `sendRaw` function:
 
 ```cpp
 #include <RCSwitch.h>
@@ -298,34 +259,165 @@ void setup() {
     // Calculate the length of the sequence
     int sequenceLength = sizeof(sequence) / sizeof(sequence[0]);
 
-    // Send the raw sequence (repeat 10 times)
-    mySwitch.sendRaw(sequence, sequenceLength, 10);
+    
 }
 
 void loop() {
     // Your loop code here
+    // Send the raw sequence (repeat 10 times)
+    mySwitch.sendRaw(sequence, sequenceLength, 10);
+    delay(10000);
 }
 ```
 ## Troubleshooting
 
-### No Signal Received
-- Ensure the receiver and transmitter pins are correctly connected.
-- Verify that the receiver is enabled (`RSwitch.enableReceive(0)`).
-- Check for interference or noise on the receiver pin.
 
 ### Signal Not Transmitted
 - Ensure the transmitter pin is correctly connected.
 - Verify that the sequence length and timing are correct.
-- Use an oscilloscope or RF receiver to debug the transmitted signal.
+- Use a RF receiver and plot the sequence as explained in step 2 of this guide and check if the transmitted signal is the same as the one you've captured earlier.
+- Change `sendRaw` somehow that suits you, here is explanation of `sendRaw` function:
 
+#### Understanding the `sendRaw` Function in the Library
+
+The `sendRaw` function is a custom addition to the `rc-switch` library that allows you to transmit raw pulse sequences. This is particularly useful for replicating signals from remotes that use unsupported or proprietary protocols. Below is a detailed explanation of how the function works.
+
+---
+
+##### Function Signature
+
+```cpp
+void RCSwitch::sendRaw(unsigned int* sequence, int sequenceLength, int repeat);
+```
+
+###### Parameters:
+1. **`sequence`**: A pointer to an array of unsigned integers representing the pulse timings (in microseconds).
+2. **`sequenceLength`**: The number of elements in the `sequence` array.
+3. **`repeat`**: The number of times to repeat the sequence.
+
+---
+
+##### How It Works
+
+###### 1: Check Transmitter Pin
+The function first checks if the transmitter pin is valid:
+
+```cpp
+if (this->nTransmitterPin == -1)
+    return;
+```
+
+- If the transmitter pin is not set (`nTransmitterPin == -1`), the function exits immediately.
+
+---
+
+###### 2: Disable Receiver (Optional)
+If the receiver is enabled, the function temporarily disables it to avoid interference during transmission:
+
+```cpp
+#if not defined( RCSwitchDisableReceiving )
+  int nReceiverInterrupt_backup = nReceiverInterrupt;
+  if (nReceiverInterrupt_backup != -1) {
+    this->disableReceive();
+  }
+#endif
+```
+
+- **`nReceiverInterrupt_backup`**: Stores the current receiver interrupt state.
+- **`disableReceive()`**: Disables the receiver to prevent it from processing signals during transmission.
+
+---
+
+###### 3: Transmit the Sequence
+The function transmits the sequence by iterating through the `sequence` array:
+If your captured sequence is opposite to the one that you're sending using `sendRaw` Function swap 'HIGH's with 'LOW's in `sendRaw` in rc-switch library. 
+
+```cpp
+for (int i = 0; i < repeat; i++) {
+    for (int j = 0; j < sequenceLength; j++) {
+        // Disable interrupts for accurate timing
+        noInterrupts();
+        digitalWrite(this->nTransmitterPin, LOW);
+        delayMicroseconds(sequence[j]);
+        digitalWrite(this->nTransmitterPin, HIGH);
+        interrupts();
+
+        // Delay for the low pulse
+        delayMicroseconds(sequence[j + 1]);
+
+        j++; // Skip the next element (low pulse duration)
+    }
+}
+```
+
+- **`noInterrupts()`**: Disables interrupts to ensure accurate timing during pulse transmission.
+- **`digitalWrite(this->nTransmitterPin, LOW)`**: Sets the transmitter pin to LOW (OFF).
+- **`delayMicroseconds(sequence[j])`**: Delays for the duration of the high pulse.
+- **`digitalWrite(this->nTransmitterPin, HIGH)`**: Sets the transmitter pin to HIGH (ON).
+- **`interrupts()`**: Re-enables interrupts after the pulse is transmitted.
+- **`delayMicroseconds(sequence[j + 1])`**: Delays for the duration of the low pulse.
+- **`j++`**: Skips the next element in the sequence since it represents the low pulse duration.
+
+---
+
+######  4: Disable Transmitter
+After transmitting the sequence, the transmitter is disabled to ensure it’s in a known state:
+
+```cpp
+digitalWrite(this->nTransmitterPin, LOW);
+```
+
+- This step is particularly important for inverted protocols where the transmitter needs to be turned off after transmission.
+
+---
+
+###### 5: Re-enable Receiver (Optional)
+If the receiver was disabled earlier, it is re-enabled:
+
+```cpp
+#if not defined( RCSwitchDisableReceiving )
+  if (nReceiverInterrupt_backup != -1) {
+    this->enableReceive(nReceiverInterrupt_backup);
+  }
+#endif
+```
+
+- **`enableReceive(nReceiverInterrupt_backup)`**: Re-enables the receiver using the previously stored interrupt state.
+
+---
+
+##### Key Features of `sendRaw`
+
+1. **Flexibility**:
+   - The function allows you to transmit any custom sequence of pulses, making it ideal for unsupported protocols.
+
+2. **Precision**:
+   - Interrupts are disabled during pulse transmission to ensure accurate timing.
+
+3. **Repeatability**:
+   - The sequence can be repeated multiple times (`repeat` parameter) to ensure reliable transmission.
+
+4. **Receiver Handling**:
+   - The receiver is temporarily disabled during transmission to avoid interference.
+
+---
+
+## Conclusion
+
+The `sendRaw` function is a powerful addition to the `rc-switch` library, enabling you to transmit custom raw sequences with precision and flexibility. By understanding how it works, you can replicate signals from virtually any remote and integrate them into your projects.
+
+For more advanced usage, check out the next sections of this wiki!
+
+---
+
+This guide provides a detailed explanation of the `sendRaw` function. Let me know if you need further adjustments!
+ 
 ---
 
 ## Conclusion
 
 The `sendRaw` function provides a powerful way to transmit custom RF signals using the `rc-switch` library. By defining your own pulse sequences, you can replicate signals from virtually any remote, even if it uses a non-standard protocol.
 
-For more information, refer to the [rc-switch documentation](https://github.com/sui77/rc-switch).
+For more information, refer to the [modified rc-switch documentation](https://github.com/SorSayyadi/RC-Switch-easily-clone-any-remote).
 
 ---
-
-This wiki page provides a clear and concise guide for users to understand and use the `sendRaw` function. Let me know if you need further adjustments!
