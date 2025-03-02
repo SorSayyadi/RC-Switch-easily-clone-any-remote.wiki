@@ -405,19 +405,7 @@ If the receiver was disabled earlier, it is re-enabled:
 
 ## Conclusion
 
-The `sendRaw` function is a powerful addition to the `rc-switch` library, enabling you to transmit custom raw sequences with precision and flexibility. By understanding how it works, you can replicate signals from virtually any remote and integrate them into your projects.
-
-For more advanced usage, check out the next sections of this wiki!
-
----
-
-This guide provides a detailed explanation of the `sendRaw` function. Let me know if you need further adjustments!
- 
----
-
-## Conclusion
-
-The `sendRaw` function provides a powerful way to transmit custom RF signals using the `rc-switch` library. By defining your own pulse sequences, you can replicate signals from virtually any remote, even if it uses a non-standard protocol.
+The `sendRaw` function is a powerful addition to the `rc-switch` library, enabling you to transmit custom raw sequences with precision and flexibility. By understanding how it works, you can replicate signals from virtually any remote and integrate them into your projects, even if it uses a non-standard protocol..
 
 For more information, refer to the [modified rc-switch documentation](https://github.com/SorSayyadi/RC-Switch-easily-clone-any-remote).
 
