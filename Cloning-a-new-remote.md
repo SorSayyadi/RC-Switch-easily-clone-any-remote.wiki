@@ -330,7 +330,6 @@ If the receiver is enabled, the function temporarily disables it to avoid interf
 
 ###### 3: Transmit the Sequence
 The function transmits the sequence by iterating through the `sequence` array:
-If your captured sequence is opposite to the one that you're sending using `sendRaw` Function swap 'HIGH's with 'LOW's in `sendRaw` in rc-switch library. 
 
 ```cpp
 for (int i = 0; i < repeat; i++) {
@@ -349,6 +348,8 @@ for (int i = 0; i < repeat; i++) {
     }
 }
 ```
+
+**note:** If your captured sequence is opposite to the one that you're sending using `sendRaw` Function swap 'HIGH's with 'LOW's in `sendRaw` in rc-switch library. 
 
 - **`noInterrupts()`**: Disables interrupts to ensure accurate timing during pulse transmission.
 - **`digitalWrite(this->nTransmitterPin, LOW)`**: Sets the transmitter pin to LOW (OFF).
